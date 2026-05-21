@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>财务会计系统 v1.0</title>
+  <meta name="description" content="企业财务会计系统 - 凭证录入、科目管理、财务报表一体化平台">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">财</div>
+      <div class="logo-text">
+        <span class="logo-name">财务会计系统</span>
+        <span class="logo-sub">企业版 v1.0</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-menu">
+      <div class="menu-group">
+        <div class="menu-group-label">工作台</div>
+        <div class="menu-item" data-page="page-home">
+          <span class="menu-icon">🏠</span> 工作台首页
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-group-label">凭证管理</div>
+        <div class="menu-item" data-page="page-entry">
+          <span class="menu-icon">✏️</span> 填制凭证
+        </div>
+        <div class="menu-item" data-page="page-voucher">
+          <span class="menu-icon">📄</span> 凭证列表
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-group-label">账簿管理</div>
+        <div class="menu-item" data-page="page-accounts">
+          <span class="menu-icon">📋</span> 科目管理
+        </div>
+        <div class="menu-item" data-page="page-ledger">
+          <span class="menu-icon">📒</span> 明细账
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <div class="menu-group-label">财务报表</div>
+        <div class="menu-item" data-page="page-balance">
+          <span class="menu-icon">📊</span> 科目余额表
+        </div>
+        <div class="menu-item" data-page="page-trial">
+          <span class="menu-icon">⚖️</span> 试算平衡表
+        </div>
+        <div class="menu-item" data-page="page-bs">
+          <span class="menu-icon">🏦</span> 资产负债表
+        </div>
+        <div class="menu-item" data-page="page-pl">
+          <span class="menu-icon">📈</span> 利润表
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>📅</span> <span id="header-period">—</span> 当前期间
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <div class="main-area">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="breadcrumb">
+        <span>财务会计</span>
+        <span class="sep">›</span>
+        <span class="current" id="breadcrumb-page">工作台</span>
+      </div>
+      <div class="header-spacer"></div>
+      <div class="header-info">
+        <span class="period-badge" id="header-period-badge">当前期间：<span id="header-period-text"></span></span>
+        <div class="header-avatar" title="管理员">管</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ━━━━━━━━ 工作台 ━━━━━━━━ -->
+      <div class="page active" id="page-home">
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#e6f4ff">📄</div>
+            <div class="stat-info">
+              <div class="stat-label">当期凭证数</div>
+              <div class="stat-value" id="stat-vouchers">0</div>
+              <div class="stat-sub">张已过账凭证</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#f6ffed">💰</div>
+            <div class="stat-info">
+              <div class="stat-label">借方发生额合计</div>
+              <div class="stat-value" id="stat-debit" style="font-size:16px">0.00</div>
+              <div class="stat-sub">当期借方总额</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fff7e6">📈</div>
+            <div class="stat-info">
+              <div class="stat-label">当期收入</div>
+              <div class="stat-value" id="stat-revenue" style="font-size:16px">0.00</div>
+              <div class="stat-sub">主营业务收入</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#f9f0ff">💹</div>
+            <div class="stat-info">
+              <div class="stat-label">当期净利润</div>
+              <div class="stat-value" id="stat-profit" style="font-size:16px">0.00</div>
+              <div class="stat-sub">收入 - 费用</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">最近凭证</span>
+            <button class="btn btn-primary" onclick="navigate('page-entry')">✏️ 填制新凭证</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>凭证号</th>
+                  <th>期间</th>
+                  <th>摘要</th>
+                  <th class="right">借方金额</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody id="home-recent-tbody">
+                <tr>
+                  <td colspan="5">
+                    <div class="empty-state">
+                      <div class="empty-icon">📄</div>
+                      <p>暂无凭证，点击右上角开始录入</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">快速操作指引</span></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+              <div style="text-align:center;padding:16px;background:#f8f9fb;border-radius:8px;cursor:pointer"
+                onclick="navigate('page-entry')">
+                <div style="font-size:28px;margin-bottom:8px">✏️</div>
+                <div style="font-weight:600;color:#1d2129">填制凭证</div>
+                <div style="font-size:12px;color:#86909c;margin-top:4px">录入会计分录</div>
+              </div>
+              <div style="text-align:center;padding:16px;background:#f8f9fb;border-radius:8px;cursor:pointer"
+                onclick="navigate('page-balance')">
+                <div style="font-size:28px;margin-bottom:8px">📊</div>
+                <div style="font-weight:600;color:#1d2129">科目余额表</div>
+                <div style="font-size:12px;color:#86909c;margin-top:4px">查看各科目余额</div>
+              </div>
+              <div style="text-align:center;padding:16px;background:#f8f9fb;border-radius:8px;cursor:pointer"
+                onclick="navigate('page-bs')">
+                <div style="font-size:28px;margin-bottom:8px">🏦</div>
+                <div style="font-weight:600;color:#1d2129">资产负债表</div>
+                <div style="font-size:12px;color:#86909c;margin-top:4px">查看财务状况</div>
+              </div>
+              <div style="text-align:center;padding:16px;background:#f8f9fb;border-radius:8px;cursor:pointer"
+                onclick="navigate('page-pl')">
+                <div style="font-size:28px;margin-bottom:8px">📈</div>
+                <div style="font-weight:600;color:#1d2129">利润表</div>
+                <div style="font-size:12px;color:#86909c;margin-top:4px">查看经营成果</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 填制凭证 ━━━━━━━━ -->
+      <div class="page" id="page-entry">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">✏️ 填制记账凭证</span>
+            <span class="card-subtitle">按借贷记账法录入会计分录</span>
+          </div>
+          <div class="card-body">
+            <div class="voucher-header">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+                <div class="form-item">
+                  <label class="form-label required">会计期间</label>
+                  <select class="form-control" id="entry-period"></select>
+                </div>
+                <div class="form-item">
+                  <label class="form-label required">凭证日期</label>
+                  <input type="date" class="form-control" id="entry-date">
+                </div>
+                <div class="form-item">
+                  <label class="form-label">备注</label>
+                  <input type="text" class="form-control" id="entry-remark" placeholder="可选备注">
+                </div>
+              </div>
+            </div>
+
+            <div class="voucher-lines-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:22%">摘要</th>
+                    <th style="width:28%">选择科目</th>
+                    <th style="width:20%">科目（已选）</th>
+                    <th class="right" style="width:13%">借方金额</th>
+                    <th class="right" style="width:13%">贷方金额</th>
+                    <th class="center" style="width:4%">删</th>
+                  </tr>
+                </thead>
+                <tbody id="entry-tbody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-bottom:14px">
+              <button class="btn" onclick="addEntryLine()">➕ 增加行</button>
+            </div>
+
+            <div class="voucher-footer">
+              <div style="flex:1;display:flex;gap:24px;font-size:13px">
+                <div>借方合计：<strong class="num-cell debit" id="footer-debit">0.00</strong></div>
+                <div>贷方合计：<strong class="num-cell credit" id="footer-credit">0.00</strong></div>
+              </div>
+              <div class="balance-indicator unbalanced" id="footer-balance">✘ 借贷不平衡</div>
+              <button class="btn btn-primary" style="margin-left:16px" onclick="saveVoucher()">💾 保存凭证</button>
+              <button class="btn" onclick="initEntry()">🔄 清空</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">录入说明</span></div>
+          <div class="card-body">
+            <div class="alert alert-info">
+              📌 <strong>操作提示：</strong>① 在"选择科目"下拉框选定科目后，科目信息将自动填入。② 每行只能填借方或贷方之一。③ 系统自动校验借贷平衡（差额为零方可保存）。④ 至少需要2行有效分录。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 凭证列表 ━━━━━━━━ -->
+      <div class="page" id="page-voucher">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📄 凭证列表</span>
+            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
+              <label class="form-label">期间</label>
+              <select class="form-control" id="vl-period" style="width:130px"></select>
+              <button class="btn btn-primary" onclick="navigate('page-entry')">✏️ 新建凭证</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>凭证号</th>
+                  <th>期间</th>
+                  <th>日期</th>
+                  <th>摘要</th>
+                  <th>行数</th>
+                  <th class="right">借方金额</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="voucher-list-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 科目管理 ━━━━━━━━ -->
+      <div class="page" id="page-accounts">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 会计科目管理</span>
+            <span class="card-subtitle" id="acc-count"></span>
+            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
+              <input type="text" class="form-control" id="acc-search-input" placeholder="搜索科目编码/名称" style="width:180px">
+              <select class="form-control" id="acc-type-filter" style="width:110px">
+                <option value="">全部类型</option>
+                <option>资产</option>
+                <option>负债</option>
+                <option>权益</option>
+                <option>收入</option>
+                <option>费用</option>
+              </select>
+              <button class="btn btn-primary" onclick="newAccount()">➕ 新增科目</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:12%">科目编码</th>
+                  <th>科目名称</th>
+                  <th style="width:10%">类型</th>
+                  <th class="center" style="width:8%">余额方向</th>
+                  <th style="width:16%">操作</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 科目余额表 ━━━━━━━━ -->
+      <div class="page" id="page-balance">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📊 科目余额表</span>
+            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
+              <label class="form-label">期间</label>
+              <select class="form-control" id="bal-period" style="width:130px"></select>
+              <select class="form-control" id="bal-type-filter" style="width:110px">
+                <option value="">全部类型</option>
+                <option>资产</option>
+                <option>负债</option>
+                <option>权益</option>
+                <option>收入</option>
+                <option>费用</option>
+              </select>
+              <button class="btn" onclick="renderBalanceSheet()">🔄 刷新</button>
+              <button class="btn" onclick="window.print()">🖨️ 打印</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:10%">科目编码</th>
+                  <th style="width:20%">科目名称</th>
+                  <th style="width:8%">类型</th>
+                  <th class="right" style="width:15%">期初余额</th>
+                  <th class="right" style="width:15%">本期借方</th>
+                  <th class="right" style="width:15%">本期贷方</th>
+                  <th class="right" style="width:15%">期末余额</th>
+                </tr>
+              </thead>
+              <tbody id="bal-tbody"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="3" style="text-align:right;font-weight:700">合计</td>
+                  <td class="num-cell" id="bal-total-ob">0.00</td>
+                  <td class="num-cell" id="bal-total-d">0.00</td>
+                  <td class="num-cell" id="bal-total-c">0.00</td>
+                  <td class="num-cell" id="bal-total-cb">0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 试算平衡表 ━━━━━━━━ -->
+      <div class="page" id="page-trial">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚖️ 试算平衡表</span>
+            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
+              <label class="form-label">期间</label>
+              <select class="form-control" id="trial-period" style="width:130px"></select>
+              <button class="btn" onclick="renderTrialBalance()">🔄 刷新</button>
+            </div>
+          </div>
+          <div style="padding:12px 16px">
+            <div class="alert alert-info" id="trial-status">请刷新查看试算结果</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:12%">科目编码</th>
+                  <th>科目名称</th>
+                  <th class="right" style="width:22%">借方发生额</th>
+                  <th class="right" style="width:22%">贷方发生额</th>
+                </tr>
+              </thead>
+              <tbody id="trial-tbody"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="2" style="text-align:right;font-weight:700">合计</td>
+                  <td class="num-cell" id="trial-total-d">0.00</td>
+                  <td class="num-cell" id="trial-total-c">0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 资产负债表 ━━━━━━━━ -->
+      <div class="page" id="page-bs">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🏦 资产负债表</span>
+            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
+              <label class="form-label">期间</label>
+              <select class="form-control" id="bs-period" style="width:130px"></select>
+              <button class="btn" onclick="renderBS()">🔄 刷新</button>
+              <button class="btn" onclick="window.print()">🖨️ 打印</button>
+            </div>
+          </div>
+          <div style="padding:12px 16px 0">
+            <div class="alert alert-info" id="bs-check">请选择期间并刷新</div>
+          </div>
+          <div style="text-align:center;padding:12px;font-size:15px;font-weight:700;color:#1a3a6c">
+            资产负债表（编制单位：本公司 &nbsp;|&nbsp; 期间：<span id="bs-period-label">—</span>）
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>资产项目</th>
+                    <th class="right" style="width:35%">金额（元）</th>
+                  </tr>
+                </thead>
+                <tbody id="bs-asset-body"></tbody>
+              </table>
+            </div>
+            <div style="border-left:2px solid #dbe8ff">
+              <table>
+                <thead>
+                  <tr>
+                    <th>负债及所有者权益</th>
+                    <th class="right" style="width:35%">金额（元）</th>
+                  </tr>
+                </thead>
+                <tbody id="bs-liab-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 利润表 ━━━━━━━━ -->
+      <div class="page" id="page-pl">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📈 利润表</span>
+            <span class="tag tag-green" id="pl-net-profit-badge" style="margin-left:10px">净利润：—</span>
+            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
+              <label class="form-label">期间</label>
+              <select class="form-control" id="pl-period" style="width:130px"></select>
+              <button class="btn" onclick="renderPL()">🔄 刷新</button>
+              <button class="btn" onclick="window.print()">🖨️ 打印</button>
+            </div>
+          </div>
+          <div style="text-align:center;padding:12px;font-size:15px;font-weight:700;color:#1a3a6c">
+            利润表（编制单位：本公司 &nbsp;|&nbsp; 期间：<span id="pl-period-label">—</span>）
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:50%">项目</th>
+                  <th class="right">本期金额（元）</th>
+                </tr>
+              </thead>
+              <tbody id="pl-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ━━━━━━━━ 明细账 ━━━━━━━━ -->
+      <div class="page" id="page-ledger">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📒 科目明细账</span>
+            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
+              <label class="form-label">期间</label>
+              <select class="form-control" id="ledger-period" style="width:130px"></select>
+              <label class="form-label">科目</label>
+              <select class="form-control" id="ledger-account" style="width:200px"></select>
+              <button class="btn" onclick="renderLedger()">🔄 查询</button>
+            </div>
+          </div>
+          <div class="ledger-account-info" id="ledger-acc-info"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:10%">日期</th>
+                  <th style="width:10%">凭证号</th>
+                  <th>摘要</th>
+                  <th class="right" style="width:15%">借方</th>
+                  <th class="right" style="width:15%">贷方</th>
+                  <th class="right" style="width:15%">余额</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody">
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <div class="empty-icon">📒</div>
+                      <p>请选择科目</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+
+  <!-- ═══════════ MODAL: 查看凭证 ═══════════ -->
+  <div class="modal-overlay" id="view-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">📄 凭证详情</span>
+        <button class="modal-close" onclick="closeModal('view-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="view-modal-content"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('view-modal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: 科目编辑 ═══════════ -->
+  <div class="modal-overlay" id="acc-modal">
+    <div class="modal sm">
+      <div class="modal-header">
+        <span class="modal-title" id="acc-modal-title">新增科目</span>
+        <button class="modal-close" onclick="closeModal('acc-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid form-grid-2">
+          <div class="form-item">
+            <label class="form-label required">科目编码</label>
+            <input type="text" class="form-control" id="acc-form-code" placeholder="如：1001">
+          </div>
+          <div class="form-item">
+            <label class="form-label required">科目名称</label>
+            <input type="text" class="form-control" id="acc-form-name" placeholder="如：库存现金">
+          </div>
+          <div class="form-item">
+            <label class="form-label required">科目类型</label>
+            <select class="form-control" id="acc-form-type">
+              <option>资产</option>
+              <option>负债</option>
+              <option>权益</option>
+              <option>收入</option>
+              <option>费用</option>
+            </select>
+          </div>
+          <div class="form-item">
+            <label class="form-label required">余额方向</label>
+            <select class="form-control" id="acc-form-dc">
+              <option value="借">借方</option>
+              <option value="贷">贷方</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('acc-modal')">取消</button>
+        <button class="btn btn-primary" onclick="saveAccount()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
